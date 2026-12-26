@@ -272,8 +272,9 @@ let QA=QS.map(q=>({l:q.l,c:q.c,t:q.t.slice()}));if(Array.isArray(S[QK])&&S[QK].l
 const save=()=>{try{localStorage.setItem('qaada-v1',JSON.stringify(S))}catch(e){}};
 const M=()=>S.members;
 let absent={};const P=()=>S.members.filter(m=>!absent[m.id]);
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(()=>{const C=window.crypto||window.msCrypto;if(C&&C.getRandomValues){const b=new Uint32Array(1);return()=>{C.getRandomValues(b);return b[0]/4294967296}}let x=(Date.now()^(performance&&performance.now?performance.now()*1e6:0))>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return((x>>>0)/4294967296+Math.random())%1}})();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a};
+const pick=a=>a[Math.floor(rnd()*a.length)];
 const av=(m,cls='')=>`<span class="av ${cls}${m.g?' gst':''}" style="--c:${m.color}">${esc(m.name.trim().charAt(0).toUpperCase())}</span>`;
 const addPts=(id,n)=>{S.scores[id]=(S.scores[id]||0)+n;save()};
 const p2=n=>(n<10?'0':'')+n,fmt=s=>p2(Math.floor(s/60))+':'+p2(s%60);
@@ -461,7 +462,7 @@ function BankPlay(tm){let pool=BANK.filter(q=>!bankOff[q[0]]&&(!bankLvl||q[1]===
 let spinId=0;
 const deck=L=>{let d=[];return()=>{if(!d.length)d=shuffle(L);return d.pop()}};
 function Bottle(mode){const ps=P();let rot=0,last=-1,pool=[];const nT=deck(TRUTH),nD=deck(DARE),nC=deck(CHAL),nP=deck(PEN);const TL=mode==='tod'?'Istina ili izazov':'Izazovi';
- const nextIdx=()=>{if(!pool.length)pool=ps.map((m,i)=>i).filter(i=>i!==last||ps.length<2);const j=Math.floor(Math.random()*pool.length);return pool.splice(j,1)[0]};
+ const nextIdx=()=>{if(!pool.length)pool=ps.map((m,i)=>i).filter(i=>i!==last||ps.length<2);const j=Math.floor(rnd()*pool.length);return pool.splice(j,1)[0]};
  const home=()=>{spinId++;show(center(`<h2 class="big">${TL}</h2>${wheel(ps,rot,-1)}<div class="row">${btn('spin','Zavrti flašu','p','','data-af')}</div>`),{acts:{spin},back:Games})};
  const spin=(v,b)=>{if(b)b.disabled=true;const i=nextIdx();last=i;const target=360*i/ps.length,base=((rot%360)+360)%360;rot+=1440+((target-base)+360)%360;const e=$('#btl');if(e){e.style.webkitTransition=e.style.transition='transform 4s cubic-bezier(.15,.7,.2,1)';e.style.webkitTransform=e.style.transform='rotate('+rot+'deg)'}
   let d=60;const tk=()=>{tick(700);d*=1.18;if(d<900)TO=setTimeout(tk,d)};const my=++spinId;tk();setTimeout(()=>{if(spinId===my&&app.querySelector('#btl'))landed(i)},4300)};
@@ -504,7 +505,8 @@ function SpySetup(){const cats=Object.keys(SPY);if(P().length<5)spyN=1;
  {acts:{cat:c=>{if(spyCats.includes(c)){if(spyCats.length>1)spyCats=spyCats.filter(x=>x!==c)}else spyCats.push(c);draw();refocus('cat',c)},n:x=>{spyN=+x;draw();refocus('n',x)},go:SpyPlay},back:Games});
  draw()}
 
-function SpyPlay(){const ms=P(),order=shuffle(ms),spies=new Set(shuffle(ms).slice(0,spyN).map(m=>m.id)),cat=pick(spyCats),word=pick(SPY[cat]);let i=0;
+let lastSpies=[];
+function SpyPlay(){const ms=P(),order=shuffle(ms);let cand=ms.filter(m=>lastSpies.indexOf(m.id)<0);if(cand.length<spyN+2)cand=ms;const spies=new Set(shuffle(cand).slice(0,spyN).map(m=>m.id));lastSpies=[...spies];const cat=pick(spyCats),word=pick(SPY[cat]);let i=0;
  const spyNames=ms.filter(m=>spies.has(m.id)).map(m=>esc(m.name)).join(' i ');
  const pass=()=>{const m=order[i];show(center(`<p class="mut lead">Dodajte daljinski:</p>${av(m,'xl')}<h2 class="big">${esc(m.name)}</h2><p class="lead">Ostali, okrenite se ili zatvorite oči</p><div class="row">${btn('see','Pogledaj ulogu','p','','data-af')}</div>`),{acts:{see:reveal},back:Games})};
  const reveal=()=>{const m=order[i],sp=spies.has(m.id);
