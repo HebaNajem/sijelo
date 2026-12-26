@@ -304,7 +304,7 @@ function WAud(k){const me=this,L={ended:[],playing:[],error:[]};let src=null,dea
 const mkAud=k=>LOCAL&&(window.AudioContext||window.webkitAudioContext)?new WAud(k):new Audio(vsrc(k));
 const toFile=(a,k,t)=>{if(AU!==a)return false;if(!a.wa)return false;const b=new Audio(AUD+k+'.mp3');AU=b;if(PRAY===a)prayed(b);b.onerror=()=>{if(AU===b&&t)tts(t)};const p=b.play();if(p&&p.catch)p.catch(()=>{});return true};
 function greet(){if(S.noVoice||duaDone())return;try{const a=mkAud('dua1');AU=a;prayed(a);a.onerror=()=>toFile(a,'dua1');const later=()=>{document.removeEventListener('keydown',later,true);document.removeEventListener('click',later,true);if(AU===a)say('dua1')};const p=a.play();if(p&&p.then)p.then(duaMark,()=>{});if(p&&p.catch)p.catch(()=>{document.addEventListener('keydown',later,true);document.addEventListener('click',later,true)})}catch(e){}}
-try{const vs=document.createElement('script');vs.src='voice-sr.js?v=3';if(LOCAL)vs.src=String(vs.src).split('?')[0];vs.onload=vs.onerror=()=>setTimeout(greet,300);document.head.appendChild(vs)}catch(e){}
+try{const vs=document.createElement('script');vs.src='voice-sr.js?v=4';if(LOCAL)vs.src=String(vs.src).split('?')[0];vs.onload=vs.onerror=()=>setTimeout(greet,300);document.head.appendChild(vs)}catch(e){}
 const VOK=/^(dua[12]|s_|m_|t_|w_turn$|w_play$|pass$|g_turn$|g_play$)/;
 function say(k){if(S.noVoice||!k||!VOK.test(k))return;const pr=k==='dua1'||k==='dua2';if(!pr&&praying())return;const t=VO[k];if(!t&&!pr)return tts(k);try{if(AU){AU.onerror=null;AU.pause()}playSrc(k,pr?null:t);if(pr)prayed(AU);if(k==='dua1')duaMark()}catch(e){if(!pr)tts(t)}}
 function hush(){try{if(AU)AU.pause();if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
