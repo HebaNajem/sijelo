@@ -90,6 +90,7 @@ p{margin:0}
 .in{font:500 1.3rem Nunito,Tajawal,sans-serif;padding:.8rem 1.2rem;border-radius:1rem;border:2px solid var(--line);background:#1a0c21;color:var(--ink);min-height:3.4rem;width:24rem;max-width:100%}
 .grid{display:flex;flex-wrap:wrap;margin:-.7rem}
 .grid>.game{flex:1 1 17rem;margin:.6rem}
+.grid{margin-top:.6rem}.game.f:focus{transform:translateY(-.15rem) scale(1.03)}
 .game{flex-direction:column;align-items:flex-start;text-align:right;padding:1.1rem 1.3rem;min-height:7.5rem;border-radius:1.4rem}
 .game>*{margin:.25rem 0}
 .game h3{font-size:1.8rem;color:var(--acc)}
@@ -361,7 +362,7 @@ function scene(){
  </svg>`}
 
 function Home(){HOME=1;const n=M().length;
- show(`<div class="scr">${bar(btn('vc',S.noVoice?'Voditelj: tih':'Voditelj: govori')+btn('snd',S.mute?'Zvuk: isključen':'Zvuk: uključen')+btn('fs','Ceo ekran'),0)}<div class="home"><div class="hl"><h1>Nedeljno sijelo</h1><p class="mut lead">${n?`${M().filter(m=>!m.g).length} članova porodice${M().some(m=>m.g)?(M().filter(m=>m.g).length>1?` i ${M().filter(m=>m.g).length} gosti`:' i gost'):''} spremno. Svako ispriča, pa se igramo.`:'Dodajte porodicu da biste počeli prvo sijelo.'}</p>
+ show(`<div class="scr">${bar(btn('vc',S.noVoice?'Voditelj: tih':'Voditelj: govori')+btn('snd',S.mute?'Zvuk: isključen':'Zvuk: uključen')+(canFS()?btn('fs','Ceo ekran'):''),0)}<div class="home"><div class="hl"><h1>Nedeljno sijelo</h1><p class="mut lead">${n?`${M().filter(m=>!m.g).length} članova porodice${M().some(m=>m.g)?(M().filter(m=>m.g).length>1?` i ${M().filter(m=>m.g).length} gosti`:' i gost'):''} spremno. Svako ispriča, pa se igramo.`:'Dodajte porodicu da biste počeli prvo sijelo.'}</p>
  <div class="menu">${btn('start',`Počnimo sijelo<small>${QA.length} ${QA.length===1?'pitanje':'pitanja'} za svakog</small>`,'p','',n?'data-af':'')}${btn('games','Igre<small>Aplikacija je sudija</small>')}${btn('fam','Porodica<small>Dodaj i poređaj</small>','','',n?'':'data-af')}${btn('board','Poeni<small>Ko vodi</small>')}${btn('qed','Pitanja za sijelo<small>Izmeni i dodaj</small>')}</div></div>
  <div class="scene">${scene()}</div></div></div>`,{acts:{lang:()=>LangPick(),vc:(v,b)=>{S.noVoice=!S.noVoice;save();if(S.noVoice){hush();b.textContent='Voditelj: tih';return}b.textContent='Voditelj: govori'},snd:(v,b)=>{S.mute=!S.mute;save();b.textContent=S.mute?'Zvuk: isključen':'Zvuk: uključen';tick(1400)},start:()=>{if(!M().length)return need(1);Attend(SessStart,1,Home)},qed:()=>QEdit(Home),fs:()=>{try{const d=document.documentElement,r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}})}
 
@@ -495,6 +496,7 @@ const GAMES=[
  {k:'bnk',t:'Banka znanja',d:'Opšte znanje za dva tima: glavni gradovi, valute, nauka, istorija i matematika, u tri nivoa.',min:2,fn:()=>BankSetup()},
  {k:'chl',t:'Izazovi',d:'Zavrti flašu. Na koga pokaže, mora da ispuni izazov pre isteka vremena.',min:2,fn:()=>Bottle('chl')},
  ...(typeof XG!=='undefined'?XG:[])];
+function canFS(){try{const d=document;if(LOCAL||d.fullscreenElement||d.webkitFullscreenElement)return false;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return false;return !!(d.fullscreenEnabled||d.webkitFullscreenEnabled)}catch(e){return false}}
 function Games(){show(`<div class="scr">${bar(btn('board','Poeni'))}<h2 class="big">Igre</h2><div class="grid">${GAMES.map((g,i)=>btn('g',`<h3>${g.t}</h3><span>${g.d}</span><em>${g.min} ili više igrača</em>`,'game',g.k,i?'':'data-af')).join('')}</div></div>`,
  {acts:{g:k=>{const g=GAMES.find(x=>x.k===k);if(M().length<g.min)return need(g.min,Games);Attend(g.fn,g.min,Games)}},back:Home})}
 
